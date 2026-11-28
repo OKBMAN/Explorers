@@ -15,48 +15,82 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Debug repository
+      - name: Find and Extract ZIP
+        shell: bash
         run: |
-          echo "Repository files:"
-          ls -lah
-          echo "Searching for ZIP:"
-          find . -maxdepth 4 -type f -iname "*.zip" -print
+          set -euo pipefail
 
-      - name: Extract ZIP
-        run: |
-          ZIP=$(find . -maxdepth 4 -type f -iname "Explorers16Star_Geode_Project.zip" | head -n 1)
+          echo "=== REPOSITORY FILES ==="
+          find . -maxdepth 4 -type f -print
+
+          ZIP=$(find . -type f \
+            \( -iname "Explorers16Star_Geode_Project.zip" \
+            -o -iname "Explorers16Star_Geode_Project" \) \
+            -print -quit)
+
+          if [ -z "$ZIP" ]; then
+            ZIP=$(find . -type f -iname "*.zip" -print -quit)
+          fi
 
           if [ -z "$ZIP" ]; then
             echo "ERROR: ZIP dosyasi bulunamadi!"
             exit 1
           fi
 
-          echo "Found ZIP: $ZIP"
+          echo "ZIP FOUND: $ZIP"
 
+          echo "=== CHECK ZIP ==="
+          file "$ZIP"
+          unzip -t "$ZIP"
+
+          echo "=== EXTRACT ZIP ==="
           mkdir -p /tmp/explorers
           unzip -o "$ZIP" -d /tmp/explorers
 
-          PROJECT=$(find /tmp/explorers -type d -name "Explorers16Star_Geode_Project" | head -n 1)
+          echo "=== EXTRACTED CONTENTS ==="
+          find /tmp/explorers -maxdepth 5 -type f -print
+
+          echo "=== FIND PROJECT ==="
+
+          PROJECT=$(find /tmp/explorers \
+            -type f -name "CMakeLists.txt" \
+            -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT" ]; then
-            echo "ERROR: Proje klasoru bulunamadi!"
-            find /tmp/explorers -maxdepth 4 -print
+            echo "ERROR: CMakeLists.txt bulunamadi!"
             exit 1
           fi
 
-          echo "Project found: $PROJECT"
+          if [ ! -f "$PROJECT/mod.json" ]; then
+            echo "ERROR: mod.json bulunamadi!"
+            exit 1
+          fi
 
+          echo "PROJECT FOUND: $PROJECT"
+
+          echo "=== COPY PROJECT ==="
           cp -R "$PROJECT"/. .
 
-      - name: Commit extracted files
+          echo "=== VERIFY PROJECT ==="
+          test -f CMakeLists.txt
+          test -f mod.json
+          test -f src/main.cpp
+          test -d levels
+
+          echo "PROJECT SUCCESSFULLY EXTRACTED!"
+
+      - name: Commit extracted project
+        shell: bash
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
           if git diff --cached --quiet; then
-            echo "Yeni dosya yok."
+            echo "No changes to commit."
           else
             git commit -m "Extract Explorers Geode project"
             git push
