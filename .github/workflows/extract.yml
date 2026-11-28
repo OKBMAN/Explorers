@@ -17,7 +17,7 @@ jobs:
 
       - name: Extract ZIP
         run: |
-          ZIP="Explorers_16_Star_Geode_Source_2.2081.zip"
+          ZIP="Explorers16Star_Geode_Project.zip"
 
           if [ ! -f "$ZIP" ]; then
             echo "ZIP dosyasi bulunamadi!"
