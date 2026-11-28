@@ -16,7 +16,7 @@
   ],
   "early-load": true,
   "dependencies": {
-    "lil2kki.main-levels-config": "*"
+    "lil2kki.main-levels-config": ">=1.0.0-beta.3"
   },
   "resources": {
     "files": [
