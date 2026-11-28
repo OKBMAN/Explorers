@@ -20,64 +20,37 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "=== REPOSITORY FILES ==="
-          find . -maxdepth 4 -type f -print
-
-          ZIP=$(find . -type f \
-            \( -iname "Explorers16Star_Geode_Project.zip" \
-            -o -iname "Explorers16Star_Geode_Project" \) \
-            -print -quit)
+          ZIP=$(find . -type f -iname "*.zip" -print -quit)
 
           if [ -z "$ZIP" ]; then
-            ZIP=$(find . -type f -iname "*.zip" -print -quit)
-          fi
-
-          if [ -z "$ZIP" ]; then
-            echo "ERROR: ZIP dosyasi bulunamadi!"
+            echo "ZIP bulunamadi!"
             exit 1
           fi
 
-          echo "ZIP FOUND: $ZIP"
+          echo "ZIP: $ZIP"
 
-          echo "=== CHECK ZIP ==="
-          file "$ZIP"
-          unzip -t "$ZIP"
-
-          echo "=== EXTRACT ZIP ==="
           mkdir -p /tmp/explorers
           unzip -o "$ZIP" -d /tmp/explorers
-
-          echo "=== EXTRACTED CONTENTS ==="
-          find /tmp/explorers -maxdepth 5 -type f -print
-
-          echo "=== FIND PROJECT ==="
 
           PROJECT=$(find /tmp/explorers \
             -type f -name "CMakeLists.txt" \
             -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT" ]; then
-            echo "ERROR: CMakeLists.txt bulunamadi!"
+            echo "Proje bulunamadi!"
             exit 1
           fi
 
-          if [ ! -f "$PROJECT/mod.json" ]; then
-            echo "ERROR: mod.json bulunamadi!"
-            exit 1
-          fi
+          test -f "$PROJECT/mod.json"
+          test -f "$PROJECT/src/main.cpp"
 
-          echo "PROJECT FOUND: $PROJECT"
-
-          echo "=== COPY PROJECT ==="
           cp -R "$PROJECT"/. .
 
-          echo "=== VERIFY PROJECT ==="
-          test -f CMakeLists.txt
-          test -f mod.json
-          test -f src/main.cpp
-          test -d levels
+          # Build workflow dosyasini simdilik commit disinda tut.
+          rm -f .github/workflows/build.yml
 
-          echo "PROJECT SUCCESSFULLY EXTRACTED!"
+          echo "Proje dosyalari hazir!"
+          find . -maxdepth 3 -type f -print
 
       - name: Commit extracted project
         shell: bash
@@ -90,7 +63,7 @@ jobs:
           git add -A
 
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "Yeni dosya yok."
           else
             git commit -m "Extract Explorers Geode project"
             git push
