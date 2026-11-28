@@ -15,32 +15,49 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Debug repository
+        run: |
+          echo "Repository files:"
+          ls -lah
+          echo "Searching for ZIP:"
+          find . -maxdepth 4 -type f -iname "*.zip" -print
+
       - name: Extract ZIP
         run: |
-          ZIP="Explorers16Star_Geode_Project.zip"
+          ZIP=$(find . -maxdepth 4 -type f -iname "Explorers16Star_Geode_Project.zip" | head -n 1)
 
-          if [ ! -f "$ZIP" ]; then
-            echo "ZIP dosyasi bulunamadi!"
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: ZIP dosyasi bulunamadi!"
             exit 1
           fi
 
+          echo "Found ZIP: $ZIP"
+
           mkdir -p /tmp/explorers
-          unzip -q "$ZIP" -d /tmp/explorers
+          unzip -o "$ZIP" -d /tmp/explorers
 
           PROJECT=$(find /tmp/explorers -type d -name "Explorers16Star_Geode_Project" | head -n 1)
 
           if [ -z "$PROJECT" ]; then
-            echo "Proje klasoru bulunamadi!"
+            echo "ERROR: Proje klasoru bulunamadi!"
+            find /tmp/explorers -maxdepth 4 -print
             exit 1
           fi
 
+          echo "Project found: $PROJECT"
+
           cp -R "$PROJECT"/. .
-          rm "$ZIP"
 
       - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add -A
-          git diff --cached --quiet || git commit -m "Extract Explorers Geode project"
-          git push
+
+          if git diff --cached --quiet; then
+            echo "Yeni dosya yok."
+          else
+            git commit -m "Extract Explorers Geode project"
+            git push
+          fi
