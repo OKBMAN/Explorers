@@ -19,5 +19,5 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(
     ${PROJECT_NAME}
-    EXTERNALS lil2kki.main-levels-config:*
+    EXTERNALS lil2kki.main-levels-config:v1.0.0-beta.3
 )
