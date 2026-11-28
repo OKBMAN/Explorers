@@ -1,0 +1,27 @@
+{
+  "geode": "5.11.2",
+  "gd": {
+    "win": "2.2081"
+  },
+  "id": "okbman.explorers-16-star",
+  "name": "Explorers 16 Star",
+  "version": "1.0.0",
+  "description": "Adds Explorers after Dash as a 16-star Demon main level.",
+  "tags": [
+    "gameplay",
+    "content",
+    "offline"
+  ],
+  "early-load": true,
+  "dependencies": {
+    "lil2kki.main-levels-config": "*"
+  },
+  "resources": {
+    "files": [
+      "levels/*"
+    ]
+  },
+  "developers": [
+    "OKBMAN"
+  ]
+}
